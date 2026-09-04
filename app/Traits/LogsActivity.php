@@ -65,8 +65,16 @@ trait LogsActivity
             $newData = array_diff_key($newData, array_flip($sensitiveFields));
         }
 
+        $actorId = request()?->user()?->id
+            ?? Auth::id()
+            ?? Auth::guard('sanctum')->id();
+
+        if (! $actorId) {
+            return;
+        }
+
         ActionLog::create([
-            'user_id' => Auth::id(),
+            'user_id' => $actorId,
             'model' => get_class($model),
             'refer_id' => $model->id ?? null,
             'action' => $action,

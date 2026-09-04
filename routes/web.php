@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\ActionLogController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\GeneralController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +66,23 @@ Route::middleware(['office'])->group(function () {
 
     Route::resource('users', UserController::class);
     Route::post('users/{id}/restore', [UserController::class, 'restore'])->name('users.restore');
+
+    Route::resource('clients', ClientController::class)->except(['show']);
+    Route::post('clients/{id}/restore', [ClientController::class, 'restore'])->name('clients.restore');
+
+    Route::resource('sites', SiteController::class)->except(['show']);
+    Route::post('sites/{id}/restore', [SiteController::class, 'restore'])->name('sites.restore');
+
+    Route::resource('projects', ProjectController::class)->except(['show']);
+    Route::post('projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
+
+    Route::resource('supervisors', SupervisorController::class)->except(['show']);
+    Route::post('supervisors/{id}/restore', [SupervisorController::class, 'restore'])->name('supervisors.restore');
+
+    Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('attendance/{attendance}', [AttendanceController::class, 'show'])->name('attendance.show');
+
+    Route::get('/getSites', [GeneralController::class, 'getSites'])->name('getSites');
 
     Route::controller(SettingController::class)->prefix('settings')->group(function () {
         Route::get('/', 'index')->name('settings.index');

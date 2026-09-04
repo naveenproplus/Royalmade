@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\District;
 use App\Models\Pincode;
+use App\Models\Site;
 use App\Models\State;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,5 +56,16 @@ class GeneralController extends Controller
         }
 
         return response()->json($cities->get());
+    }
+
+    public function getSites(Request $request): JsonResponse
+    {
+        $sites = Site::query()->where('is_active', 1)->orderBy('name');
+
+        if ($request->filled('client_id')) {
+            $sites->where('client_id', $request->client_id);
+        }
+
+        return response()->json($sites->get(['id', 'name', 'client_id']));
     }
 }

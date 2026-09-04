@@ -101,7 +101,14 @@
             window.initDataTable(@json($dtSelector), {
                 ajax: {
                     url: @json($dtAjaxUrl),
-                    type: @json($dtAjaxType)
+                    type: @json($dtAjaxType),
+                    @if(!empty($ajaxData) && is_array($ajaxData))
+                    data: function (d) {
+                        @foreach($ajaxData as $key => $selector)
+                        d[@json($key)] = $(@json($selector)).val();
+                        @endforeach
+                    },
+                    @endif
                 },
                 columns: @json($dtColumns),
                 @if(!empty($dtOrder))

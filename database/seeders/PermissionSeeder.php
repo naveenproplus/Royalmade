@@ -15,10 +15,17 @@ class PermissionSeeder extends Seeder
         $modules = [
             ['model' => 'Roles', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
             ['model' => 'Users', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export', 'Password']],
+            ['model' => 'Clients', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
+            ['model' => 'Sites', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
+            ['model' => 'Projects', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
+            ['model' => 'Supervisors', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export', 'Password']],
+            ['model' => 'Attendance', 'permissions' => ['View', 'Export']],
             ['model' => 'Action Logs', 'permissions' => ['View', 'Export']],
             ['model' => 'Settings', 'permissions' => ['View', 'Edit']],
             ['model' => 'Backups', 'permissions' => ['View']],
         ];
+
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         foreach ($modules as $module) {
             foreach ($module['permissions'] as $permission) {
@@ -42,6 +49,19 @@ class PermissionSeeder extends Seeder
         $superAdminRole = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         $superAdminRole->syncPermissions($permissions);
         $superAdminRoleId = $superAdminRole->id;
+
+        $officePermissions = Permission::query()
+            ->where(function ($query) {
+                foreach (['Clients', 'Sites', 'Projects', 'Supervisors', 'Attendance'] as $model) {
+                    $query->orWhere('name', 'like', '% '.$model);
+                }
+            })
+            ->get();
+
+        $officeRole = Role::firstOrCreate(['name' => 'Office Employee', 'guard_name' => 'web']);
+        $officeRole->syncPermissions($officePermissions);
+
+        Role::firstOrCreate(['name' => 'Project Supervisor', 'guard_name' => 'web']);
 
         $defaultPassword = env('DEFAULT_ADMIN_PASSWORD', 'proplus1234$');
         $password1 = $this->encryptPasswordForStorage($defaultPassword);
