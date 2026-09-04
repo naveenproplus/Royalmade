@@ -47,37 +47,24 @@
 
 @if(($indexLayout ?? admin_index_layout()) !== 'grid')
 @push('scripts')
-@include('admin.partials.datatables', ['withButtons' => auth()->user()->can('Export Users')])
-<script>
-    @can('View Users')
-        const columns = [
-            {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center'},
-            {data: 'name', className: 'text-start'},
-            {data: 'email', className: 'text-start'},
-            {data: 'mobile', className: 'text-start'},
-            {data: 'role_name', className: 'text-start'},
-            {data: 'status', className: 'text-center'}
+    @php
+        $userDtColumns = [
+            ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ['data' => 'name', 'className' => 'text-start'],
+            ['data' => 'email', 'className' => 'text-start'],
+            ['data' => 'mobile', 'className' => 'text-start'],
+            ['data' => 'role_name', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
+            ['data' => 'status', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
         ];
-        @can('Password Users')
-            columns.push({data: 'password1', className: 'text-center'});
-        @endcan
-        columns.push({data: 'actions', orderable: false, className: 'text-center'});
-
-        $(function () {
-            const datatableOptions = {
-                @can('Export Users')
-                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
-                @endcan
-                ajax: {
-                    url: '{{ route("admin.users.index") }}',
-                    type: 'GET'
-                },
-                columns: columns,
-            };
-
-            window.initAdminDataTable('#list_table', datatableOptions);
-        });
-    @endcan
-</script>
+        if (auth()->user()->can('Password Users')) {
+            $userDtColumns[] = ['data' => 'password1', 'className' => 'text-center', 'orderable' => false, 'searchable' => false];
+        }
+        $userDtColumns[] = ['data' => 'actions', 'orderable' => false, 'className' => 'text-center'];
+    @endphp
+    @include('admin.partials.datatables', [
+        'withButtons' => auth()->user()->can('Export Users'),
+        'ajax' => route('admin.users.index'),
+        'columns' => $userDtColumns,
+    ])
 @endpush
 @endif

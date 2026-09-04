@@ -41,23 +41,16 @@
 
 @if(($indexLayout ?? admin_index_layout()) !== 'grid')
 @push('scripts')
-@include('admin.partials.datatables', ['withButtons' => auth()->user()->can('Export Roles')])
-<script>
-$(function() {
-    window.initAdminDataTable('#list_table', {
-        ajax: '{{ route('admin.roles.index') }}',
-        columns: [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'name', name: 'name' },
-            { data: 'status', name: 'status', className: 'text-center', orderable: false, searchable: false },
-            { data: 'actions', name: 'actions', className: 'text-center', orderable: false, searchable: false },
+    @include('admin.partials.datatables', [
+        'withButtons' => auth()->user()->can('Export Roles'),
+        'ajax' => route('admin.roles.index'),
+        'columns' => [
+            ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'orderable' => false, 'searchable' => false],
+            ['data' => 'name', 'name' => 'name'],
+            ['data' => 'status', 'name' => 'status', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
+            ['data' => 'actions', 'name' => 'actions', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
         ],
-        order: [[1, 'asc']],
-        @can('Export Roles')
-        buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
-        @endcan
-    });
-});
-</script>
+        'order' => [[1, 'asc']],
+    ])
 @endpush
 @endif

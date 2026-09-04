@@ -41,24 +41,19 @@
 
 @if(($indexLayout ?? admin_index_layout()) !== 'grid')
 @push('scripts')
-@include('admin.partials.datatables', ['withButtons' => true])
-<script>
-$(function() {
-    window.initAdminDataTable('#list_table', {
-        ajax: window.location.href,
-        columns: [
-            { data: 'action', name: 'action' },
-            { data: 'model', name: 'model' },
-            { data: 'refer_id', name: 'refer_id' },
-            { data: 'ip', name: 'ip' },
-            { data: 'created_at', name: 'created_at' },
-            { data: 'user_name', name: 'user_name', orderable: false, searchable: false },
-            { data: 'view', name: 'view', orderable: false, searchable: false, className: 'text-center' },
+    @include('admin.partials.datatables', [
+        'withButtons' => true,
+        'ajax' => url()->current(),
+        'columns' => [
+            ['data' => 'action', 'name' => 'action'],
+            ['data' => 'model', 'name' => 'model'],
+            ['data' => 'refer_id', 'name' => 'refer_id'],
+            ['data' => 'ip', 'name' => 'ip'],
+            ['data' => 'created_at', 'name' => 'created_at'],
+            ['data' => 'user_name', 'name' => 'user_name', 'orderable' => false, 'searchable' => false],
+            ['data' => 'view', 'name' => 'view', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
         ],
-        order: [[0, 'desc']],
-        buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
-    });
-});
-</script>
+        'order' => [[4, 'desc']],
+    ])
 @endpush
 @endif

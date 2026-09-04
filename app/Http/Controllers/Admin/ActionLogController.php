@@ -25,14 +25,21 @@ class ActionLogController extends Controller
     // DataTables AJAX endpoint
     public function indexAPI(DataTables $datatables)
     {
-        $query = ActionLog::with('user')->latest();
+        $query = ActionLog::query()
+            ->select(['id', 'action', 'model', 'refer_id', 'ip', 'created_at', 'user_id'])
+            ->with(['user' => function ($q) {
+                $q->select('id', 'name', 'user_type');
+                $q->getModel()->setAppends([]);
+            }]);
+
         return $datatables->eloquent($query)
-            ->addIndexColumn()
+            ->skipTotalRecords()
             ->addColumn('user_name', function ($log) {
                 if ($log->user) {
                     $badgeClass = $log->user->user_type == 'admin' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning';
                     return $log->user->name . ' <span class="badge ' . $badgeClass . '">' . $log->user->user_type . '</span>';
                 }
+
                 return '-';
             })
             ->editColumn('created_at', function ($log) {
@@ -42,6 +49,7 @@ class ActionLogController extends Controller
                 return '<a href="' . route('admin.action-logs.show', $log->id) . '" class="btn btn-light btn-sm"><iconify-icon icon="solar:eye-broken" class="align-middle fs-18"></iconify-icon></a>';
             })
             ->rawColumns(['view', 'user_name'])
+            ->only(['action', 'model', 'refer_id', 'ip', 'created_at', 'user_name', 'view'])
             ->make(true);
     }
 

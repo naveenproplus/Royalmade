@@ -33,19 +33,25 @@ class RoleController extends Controller
     // API endpoint for DataTables AJAX
     public function indexAPI(DataTables $datatables)
     {
-        $query = Role::with(['permissions'])->whereNot('name', 'Admin Developing-Team')->withTrashed();
+        $actor = auth()->user();
+        $canRestore = $actor && $actor->can('Restore Roles');
+        $canEdit = $actor && $actor->can('Edit Roles');
+        $canDelete = $actor && $actor->can('Delete Roles');
+
+        $query = Role::query()
+            ->select(['id', 'name', 'deleted_at', 'guard_name'])
+            ->whereNot('name', 'Admin Developing-Team')
+            ->withTrashed();
+
         return $datatables->eloquent($query)
+            ->skipTotalRecords()
             ->addIndexColumn()
             ->addColumn('status', function ($role) {
                 return $role->trashed()
                     ? '<span class="badge bg-danger-subtle text-danger">Deleted</span>'
                     : '<span class="badge bg-success-subtle text-success">Active</span>';
             })
-            ->addColumn('actions', function ($role) {
-                // Note: $this is not available in closure, so permission checks must be handled in controller or via policies if needed
-                $canRestore = auth()->user() && auth()->user()->can('Restore Roles');
-                $canEdit = auth()->user() && auth()->user()->can('Edit Roles');
-                $canDelete = auth()->user() && auth()->user()->can('Delete Roles');
+            ->addColumn('actions', function ($role) use ($canRestore, $canEdit, $canDelete) {
                 if ($role->name === 'Admin Developing-Team') {
                     return '--';
                 }
@@ -65,9 +71,11 @@ class RoleController extends Controller
                     }
                 }
                 $button .= '</div>';
+
                 return $button;
             })
-            ->rawColumns(['permissions', 'status', 'actions'])
+            ->rawColumns(['status', 'actions'])
+            ->only(['DT_RowIndex', 'name', 'status', 'actions'])
             ->make(true);
     }
 

@@ -36,33 +36,44 @@ class UserController extends Controller
     public function indexAPI(DataTables $datatables)
     {
         $this->authorize('View Users');
-        $query = User::where('user_type', 'admin')->where('is_show',1)->withTrashed();
-        return $datatables->eloquent($query)
+
+        $actor = auth()->user();
+        $canPassword = $actor && $actor->can('Password Users');
+        $canRestore = $actor && $actor->can('Restore Users');
+        $canEdit = $actor && $actor->can('Edit Users');
+        $canDelete = $actor && $actor->can('Delete Users');
+
+        $select = ['id', 'name', 'email', 'mobile', 'is_active', 'deleted_at'];
+        if ($canPassword) {
+            $select[] = 'password1';
+        }
+
+        $query = User::query()
+            ->select($select)
+            ->where('user_type', 'admin')
+            ->where('is_show', 1)
+            ->with(['roles:id,name'])
+            ->withTrashed();
+        $query->getModel()->setAppends([]);
+
+        $table = $datatables->eloquent($query)
+            ->skipTotalRecords()
             ->addIndexColumn()
             ->addColumn('status', function ($user) {
                 if ($user->trashed()) {
                     return '<span class="badge bg-danger-subtle text-danger">Deleted</span>';
                 } elseif ($user->is_active == 0) {
                     return '<span class="badge bg-warning-subtle text-warning">Inactive</span>';
-                } else {
-                    return '<span class="badge bg-success-subtle text-success">Active</span>';
                 }
+
+                return '<span class="badge bg-success-subtle text-success">Active</span>';
             })
-            ->addColumn('role_name', function($data) {
+            ->addColumn('role_name', function ($data) {
                 $role = $data->roles->first();
+
                 return $role ? $role->name : '';
             })
-            ->addColumn('password1', function($data) {
-                if (auth()->user()->can('Password Users') && $data->password1) {
-                    return EncryptDecrypt("decrypt", $data->password1);
-                }
-                return '';
-            })
-            ->addColumn('actions', function ($user) {
-                // Note: $this is not available in closure, so permission checks must be handled in controller or via policies if needed
-                $canRestore = auth()->user() && auth()->user()->can('Restore Users');
-                $canEdit = auth()->user() && auth()->user()->can('Edit Users');
-                $canDelete = auth()->user() && auth()->user()->can('Delete Users');
+            ->addColumn('actions', function ($user) use ($canRestore, $canEdit, $canDelete) {
                 $button = '<div class="d-flex gap-2 justify-content-center">';
                 if ($user->trashed()) {
                     if ($canRestore) {
@@ -79,10 +90,20 @@ class UserController extends Controller
                     }
                 }
                 $button .= '</div>';
+
                 return $button;
             })
-            ->rawColumns(['status', 'actions'])
-            ->make(true);
+            ->rawColumns(['status', 'actions']);
+
+        $only = ['DT_RowIndex', 'name', 'email', 'mobile', 'role_name', 'status', 'actions'];
+        if ($canPassword) {
+            $table->addColumn('password1', function ($data) {
+                return $data->password1 ? EncryptDecrypt('decrypt', $data->password1) : '';
+            });
+            $only[] = 'password1';
+        }
+
+        return $table->only($only)->make(true);
     }
 
     /**
