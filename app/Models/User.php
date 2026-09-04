@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+
+use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasFactory, Notifiable, HasRoles, SoftDeletes, LogsActivity;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'user_name',
+        'email',
+        'mobile',
+        'user_type',
+        'image',
+        'dob',
+        'gender',
+        'address',
+        'state_id',
+        'district_id',
+        'city_id',
+        'pincode_id',
+        'role_id',
+        'password',
+        'password1',
+        'is_active',
+    ];
+
+    /**
+     * User's state
+     */
+    public function state()
+    {
+        return $this->belongsTo(State::class, 'state_id');
+    }
+
+    /**
+     * User's district
+     */
+    public function district()
+    {
+        return $this->belongsTo(District::class, 'district_id');
+    }
+
+    /**
+     * User's city
+     */
+    public function city()
+    {
+        return $this->belongsTo(City::class, 'city_id');
+    }
+
+    /**
+     * User's pincode
+     */
+    public function pincode()
+    {
+        return $this->belongsTo(Pincode::class, 'pincode_id');
+    }
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $hiddenFromLog = [
+        'password',
+        'password1',
+        'remember_token',
+    ];
+
+    protected $appends = [
+        'profile_photo',
+    ];
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+    public function getRoleNameAttribute()
+    {
+        return $this->roles->pluck('name')->first();
+    }
+    public function getProfilePhotoAttribute()
+    {
+        if ($this->image) {
+            return generate_file_url($this->image);
+        }
+        
+        // Return gender-based default image
+        return asset('admin_assets/assets/images/logo-sm.png');
+    }
+            
+}

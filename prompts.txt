@@ -1,0 +1,5 @@
+In this project i used an admin panel template from template_current/admin folder. now i have a totally new admin panel template to be used in this project. the new template files and assets to be referred is in the template_new/admin. now we need to analyze both folders and change the admin views. also copy the assets folder and paste in public folder and use. dont add any extra cdn or plugins because it will affect the styling in both web and mobile responsive. dont touch the controllers, models, routes.
+
+
+
+i moved all the static html files (we have worked as of now) to website folder and i planned to build dynamic pages this in laravel mainly for SEO friendly. this is my scaffold project structure. analyze this. we have to create admin panel views layout design based on the website theme. Take deep dive on my project structure and gimme a work plan.We are not gonna choose template_new for this project. we gonna design admin panel based on the website theme.
