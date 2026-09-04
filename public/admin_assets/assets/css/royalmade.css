@@ -8,6 +8,8 @@
     --bs-link-hover-color: #083d76;
     --bs-link-hover-color-rgb: 8, 61, 118;
     --bs-focus-ring-color: rgba(9, 68, 131, 0.25);
+    --bs-logo-lg-height: 42px;
+    --bs-logo-sm-height: 32px;
 }
 
 [data-bs-theme=dark] {
@@ -245,5 +247,44 @@ div.dataTables_wrapper div.dataTables_processing {
 @keyframes rm-loader-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+.auth-card .auth-brand-logo {
+    display: inline-block;
+    height: auto;
+    width: min(72%, 260px);
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.logo-box {
+    display: flex;
+    align-items: center;
+}
+
+.logo-box .logo-lg,
+.logo-box .logo-sm {
+    width: auto;
+    object-fit: contain;
+}
+
+.logo-box .logo-lg {
+    max-width: calc(var(--bs-main-nav-width) - 2.5rem);
+}
+
+.logo-box .logo-sm {
+    max-width: calc(var(--bs-main-nav-width-sm) - 1.25rem);
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --bs-logo-lg-height: 36px;
+        --bs-logo-sm-height: 28px;
+    }
+
+    .auth-card .auth-brand-logo {
+        width: min(80%, 200px);
+        max-height: 48px;
     }
 }

@@ -59,7 +59,7 @@ function EncryptDecrypt($action, $string){
     return $output;
 }
 
-function admin_index_layout(): string
+function index_layout(): string
 {
     $layout = \App\Models\Setting::getValue('app_index_layout', 'list');
 

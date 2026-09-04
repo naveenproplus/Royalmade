@@ -1,97 +1,75 @@
 <?php
 
-use App\Http\Controllers\Admin\ActionLogController;
-use App\Http\Controllers\Admin\BackupController;
-use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\ActionLogController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\GeneralController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// User login (placeholder until user frontend is implemented)
-Route::get('login', function () {
-    if (Auth::check() && Auth::user()->user_type === 'user') {
-        return redirect('/');
-    }
-
-    if (view()->exists('user.auth.login')) {
-        return view('user.auth.login');
-    }
-
-    return response('User login page is not implemented yet.', 501);
-})->name('user.login');
-
-// Admin unauthorized page
-Route::get('admin/unauthorized', function () {
-    return view('admin.unauthorized');
-})->name('admin.unauthorized');
-
-// Admin Auth and Dashboard routes
-Route::get('admin', function () {
+Route::get('/', function () {
     if (Auth::check() && Auth::user()->user_type === 'admin') {
-        return redirect()->route('admin.dashboard');
+        return redirect()->route('dashboard');
     }
-    return redirect()->route('admin.login');
+
+    return redirect()->route('login');
 });
 
-Route::get('admin/login', function () {
+Route::get('unauthorized', function () {
+    return view('unauthorized');
+})->name('unauthorized');
+
+Route::get('login', function () {
     if (Auth::check() && Auth::user()->user_type === 'admin') {
-        return redirect()->route('admin.dashboard');
+        return redirect()->route('dashboard');
     }
-    return view('admin.auth.login');
-})->name('admin.login');
 
-Route::get('admin/forget-password', function () {
-    return view('admin.auth.login');
-})->name('admin.forget-password');
+    return view('auth.login');
+})->name('login');
 
-Route::post('admin/login', [AdminAuthController::class, 'login'])->name('admin.login.post');
-Route::get('admin/refresh-csrf-token', [AdminAuthController::class, 'refreshCsrfToken'])->name('admin.refresh-csrf');
+Route::get('forget-password', function () {
+    return view('auth.login');
+})->name('forget-password');
 
-// Admin Routes (Protected by admin middleware)
-Route::prefix('admin')->middleware(['admin'])->group(function () {
-    // Dashboard
+Route::post('login', [AuthController::class, 'login'])->name('login.post');
+Route::get('refresh-csrf-token', [AuthController::class, 'refreshCsrfToken'])->name('refresh-csrf');
+
+Route::middleware(['office'])->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+        return view('dashboard');
+    })->name('dashboard');
 
-    // Logout
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Backup download
     Route::post('/backups/download', [BackupController::class, 'download'])
         ->middleware('permission:View Backups')
-        ->name('admin.backup.download');
+        ->name('backup.download');
 
-    // Profile
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
-        Route::get('/', 'index')->name('admin.profile.index');
-        Route::get('/edit', 'edit')->name('admin.profile.edit');
-        Route::put('/', 'update')->name('admin.profile.update');
-        Route::put('/password', 'updatePassword')->name('admin.profile.password');
+        Route::get('/', 'index')->name('profile.index');
+        Route::get('/edit', 'edit')->name('profile.edit');
+        Route::put('/', 'update')->name('profile.update');
+        Route::put('/password', 'updatePassword')->name('profile.password');
     });
 
-    // Roles & Permissions
-    Route::resource('roles', RoleController::class, ['as' => 'admin']);
-    Route::post('roles/{id}/restore', [RoleController::class, 'restore'])->name('admin.roles.restore');
+    Route::resource('roles', RoleController::class);
+    Route::post('roles/{id}/restore', [RoleController::class, 'restore'])->name('roles.restore');
 
-    // Admin Users
-    Route::resource('users', UserController::class, ['as' => 'admin']);
-    Route::post('users/{id}/restore', [UserController::class, 'restore'])->name('admin.users.restore');
+    Route::resource('users', UserController::class);
+    Route::post('users/{id}/restore', [UserController::class, 'restore'])->name('users.restore');
 
-    // Settings
     Route::controller(SettingController::class)->prefix('settings')->group(function () {
-        Route::get('/', 'index')->name('admin.settings.index');
-        Route::put('/', 'update')->name('admin.settings.update');
+        Route::get('/', 'index')->name('settings.index');
+        Route::put('/', 'update')->name('settings.update');
     });
 
-    // Action Logs
     Route::controller(ActionLogController::class)->prefix('action-logs')->group(function () {
-        Route::get('/', 'index')->name('admin.action-logs.index');
-        Route::get('{id}', 'show')->name('admin.action-logs.show');
+        Route::get('/', 'index')->name('action-logs.index');
+        Route::get('{id}', 'show')->name('action-logs.show');
     });
 });
 
@@ -100,3 +78,6 @@ Route::get('/getDistricts', [GeneralController::class, 'getDistricts'])->name('g
 Route::get('/getCities', [GeneralController::class, 'getCities'])->name('getCities');
 Route::get('/getPinCodes', [GeneralController::class, 'getPinCodes'])->name('getPinCodes');
 
+Route::any('admin/{path?}', function (?string $path = null) {
+    return redirect('/'.ltrim((string) $path, '/'), 301);
+})->where('path', '.*');

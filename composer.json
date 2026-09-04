@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "Royalmade admin application.",
+    "description": "Royalmade web application.",
     "keywords": [
         "laravel",
         "framework"

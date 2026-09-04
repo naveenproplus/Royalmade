@@ -25,7 +25,7 @@ class ActionLog extends Model
         'new_data' => 'array',
     ];
 
-    public static function logLogin(User $user, bool $remember = false, ?string $guard = 'admin'): void
+    public static function logLogin(User $user, bool $remember = false, ?string $guard = 'web'): void
     {
         static::create([
             'user_id' => $user->id,
