@@ -113,6 +113,31 @@
 
                     <div class="row">
                         <div class="col-12">
+                            <h5 class="mb-3 fw-semibold">Attendance</h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input type="hidden" name="attendance_allow_away_from_site" value="0">
+                                <input class="form-check-input" type="checkbox" name="attendance_allow_away_from_site" value="1" id="attendance_allow_away_from_site" {{ old('attendance_allow_away_from_site', $settings['attendance_allow_away_from_site'] ?? '0') == '1' ? 'checked' : '' }}>
+                                <label class="form-check-label" for="attendance_allow_away_from_site">Allow attendance away from the allocated site</label>
+                            </div>
+                            <small class="text-muted">When off, the supervisor must punch within the site geofence. Latitude and longitude are always required. Office can still see the exact punch location on Attendance.</small>
+                            @error('attendance_allow_away_from_site')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="attendance_geofence_meters">Site geofence (meters)</label>
+                            <input type="number" min="50" max="50000" class="form-control @error('attendance_geofence_meters') is-invalid @enderror" name="attendance_geofence_meters" id="attendance_geofence_meters" value="{{ old('attendance_geofence_meters', $settings['attendance_geofence_meters'] ?? 500) }}">
+                            <small class="text-muted">Used only when away-from-site attendance is off. Default 500 m.</small>
+                            @error('attendance_geofence_meters')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
                             <h5 class="mb-3 fw-semibold">Backup</h5>
                         </div>
                         <div class="col-md-6 mb-3">

@@ -57,4 +57,24 @@ class Setting extends Model
     {
         return self::getValue('qr_image');
     }
+
+    public static function allowsAttendanceAwayFromSite(): bool
+    {
+        return (string) self::getValue('attendance_allow_away_from_site', '0') === '1';
+    }
+
+    public static function attendanceGeofenceMeters(): int
+    {
+        $meters = (int) self::getValue('attendance_geofence_meters', 500);
+
+        return max(50, min(50000, $meters));
+    }
+
+    public static function attendancePolicy(): array
+    {
+        return [
+            'allow_away_from_site' => self::allowsAttendanceAwayFromSite(),
+            'geofence_meters' => self::attendanceGeofenceMeters(),
+        ];
+    }
 }

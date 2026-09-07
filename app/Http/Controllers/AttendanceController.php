@@ -34,7 +34,7 @@ class AttendanceController extends Controller
             ->with([
                 'supervisor:id,name,email,mobile',
                 'project:id,name,code,site_id',
-                'project.site:id,name,client_id',
+                'project.site:id,name,client_id,latitude,longitude',
                 'project.site.client:id,name',
             ]);
 
@@ -82,8 +82,13 @@ class AttendanceController extends Controller
                 }
                 $label = number_format((float) $row->latitude, 6).', '.number_format((float) $row->longitude, 6);
                 $map = e($row->map_url);
+                $html = e($label).' <a href="'.$map.'" target="_blank" rel="noopener" class="ms-1" title="Open map"><i class="ri-map-pin-line"></i></a>';
+                if ($row->isAwayFromSite()) {
+                    $distance = $row->distanceFromSiteMeters();
+                    $html .= ' <span class="badge bg-warning-subtle text-warning">Away '.round($distance).' m</span>';
+                }
 
-                return e($label).' <a href="'.$map.'" target="_blank" rel="noopener" class="ms-1" title="Open map"><i class="ri-map-pin-line"></i></a>';
+                return $html;
             })
             ->addColumn('actions', function ($row) {
                 return '<a href="'.route('attendance.show', $row->id).'" class="btn btn-light btn-sm" title="View"><iconify-icon icon="solar:eye-broken" class="align-middle fs-18"></iconify-icon></a>';

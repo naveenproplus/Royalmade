@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AttendanceService;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -64,5 +65,36 @@ class Attendance extends Model
         }
 
         return 'https://www.google.com/maps?q='.$this->latitude.','.$this->longitude;
+    }
+
+    public function distanceFromSiteMeters(): ?float
+    {
+        $site = $this->project?->site;
+        if (
+            $this->latitude === null
+            || $this->longitude === null
+            || ! $site
+            || $site->latitude === null
+            || $site->longitude === null
+        ) {
+            return null;
+        }
+
+        return AttendanceService::distanceMeters(
+            (float) $this->latitude,
+            (float) $this->longitude,
+            (float) $site->latitude,
+            (float) $site->longitude
+        );
+    }
+
+    public function isAwayFromSite(): bool
+    {
+        $distance = $this->distanceFromSiteMeters();
+        if ($distance === null) {
+            return false;
+        }
+
+        return $distance > Setting::attendanceGeofenceMeters();
     }
 }

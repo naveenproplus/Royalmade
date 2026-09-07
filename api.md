@@ -118,6 +118,10 @@ Auth: none
       "user_type": "supervisor",
       "image": "http://127.0.0.1:8000/admin_assets/assets/images/logo-sm.png",
       "is_active": true
+    },
+    "attendance": {
+      "allow_away_from_site": false,
+      "geofence_meters": 500
     }
   },
   "meta": null
@@ -166,7 +170,11 @@ Auth: Bearer
       "image": "http://127.0.0.1:8000/...",
       "is_active": true
     },
-    "assigned_projects_count": 2
+    "assigned_projects_count": 2,
+    "attendance": {
+      "allow_away_from_site": false,
+      "geofence_meters": 500
+    }
   },
   "meta": null
 }
@@ -204,6 +212,8 @@ Returns only projects assigned to the logged-in supervisor, with site and client
         "id": 1,
         "name": "Bhadla Solar Park",
         "address": "Bhadla, Phalodi, Jodhpur",
+        "latitude": 27.3965,
+        "longitude": 71.9502,
         "client": {
           "id": 1,
           "name": "Rajasthan Energy Corp"
@@ -318,14 +328,27 @@ The backend does not talk to the camera. It only stores what you send and reject
 | `date` | `Y-m-d` | Required. Today or earlier; **not future** |
 | `status` | string | `present` or `absent` |
 | `selfie` | file | Required image: `jpeg`, `jpg`, `png`. Max **5 MB** |
-| `latitude` | number | Required. `-90` to `90` |
-| `longitude` | number | Required. `-180` to `180` |
+| `latitude` | number | **Always required.** `-90` to `90`. From the same GPS-camera capture. |
+| `longitude` | number | **Always required.** `-180` to `180`. From the same GPS-camera capture. |
 
-**Absent still requires selfie + lat + long.**
+**Absent still requires selfie + lat + long.** Office web always stores and shows the exact punch location (list GPS + map on the detail page).
 
 One row per **supervisor + project + date**. A second punch for the same day/project returns 422.
 
 Project must be `active`.
+
+### Site geofence (office setting)
+
+Office **Settings → Attendance** controls where a punch is accepted. Latitude and longitude stay mandatory in both modes.
+
+| `data.attendance` (from login / me) | Meaning |
+|---|---|
+| `allow_away_from_site: true` | Punch is accepted from any GPS location |
+| `allow_away_from_site: false` | Punch must be within `geofence_meters` of the **allocated site** lat/long |
+
+If the site has no allocated coordinates and away-from-site is off, the API returns 422.
+
+Use `site.latitude` / `site.longitude` on the project payload to warn the user before they punch.
 
 **201**
 
@@ -363,6 +386,8 @@ Project must be `active`.
 | `You are not assigned to this project.` | Wrong `project_id` |
 | `Attendance can only be marked for active projects.` | Draft / on hold / closed |
 | `Attendance already marked for this project and date.` | Duplicate punch |
+| `You are {n} m away from the allocated site...` | Geofence on and GPS is outside `geofence_meters` |
+| `This site has no allocated location...` | Geofence on but site lat/long not set |
 
 ---
 

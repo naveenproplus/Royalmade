@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light" data-topbar-color="light" data-menu-color="light" data-menu-size="default">
 <head>
     <meta charset="utf-8" />
     <title>Admin Login | {{ config('app.name', 'Royalmade') }}</title>
@@ -15,7 +15,7 @@
     <link href="{{ asset('admin_assets/assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('admin_assets/assets/css/royalmade.css') }}" rel="stylesheet" type="text/css" />
 
-    <script src="{{ asset('admin_assets/assets/js/config.min.js') }}"></script>
+    <script src="{{ asset('admin_assets/assets/js/config.min.js') }}?v=4"></script>
 </head>
 <body class="authentication-bg">
     <div class="account-pages pt-2 pt-sm-5 pb-4 pb-sm-5">

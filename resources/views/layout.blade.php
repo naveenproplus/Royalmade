@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light" data-topbar-color="light" data-menu-color="light" data-menu-size="default">
 <head>
     <meta charset="utf-8" />
     <title>@yield('title', 'Dashboard') | {{ config('app.name', 'Royalmade') }}</title>
@@ -15,7 +15,7 @@
     <link href="{{ asset('admin_assets/assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('admin_assets/assets/css/royalmade.css') }}" rel="stylesheet" type="text/css" />
 
-    <script src="{{ asset('admin_assets/assets/js/config.min.js') }}"></script>
+    <script src="{{ asset('admin_assets/assets/js/config.min.js') }}?v=4"></script>
     @stack('styles')
 </head>
 <body>
@@ -34,7 +34,7 @@
 
                     <div class="d-flex align-items-center gap-1">
                         <div class="topbar-item">
-                            <button type="button" class="topbar-button" id="light-dark-mode">
+                            <button type="button" class="topbar-button" id="light-dark-mode" title="Toggle light / dark">
                                 <i class="ri-moon-line fs-24 light-mode"></i>
                                 <i class="ri-sun-line fs-24 dark-mode"></i>
                             </button>
@@ -44,12 +44,6 @@
                             <button type="button" class="topbar-button" data-toggle="fullscreen">
                                 <i class="ri-fullscreen-line fs-24 fullscreen"></i>
                                 <i class="ri-fullscreen-exit-line fs-24 quit-fullscreen"></i>
-                            </button>
-                        </div>
-
-                        <div class="topbar-item d-none d-md-flex">
-                            <button type="button" class="topbar-button" id="theme-settings-btn" data-bs-toggle="offcanvas" data-bs-target="#theme-settings-offcanvas" aria-controls="theme-settings-offcanvas">
-                                <i class="ri-settings-4-line fs-24"></i>
                             </button>
                         </div>
 
@@ -82,8 +76,6 @@
             </div>
         </div>
     </header>
-
-    @include('partials.theme-settings')
 
     <x-sidebar />
 

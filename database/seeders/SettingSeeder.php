@@ -27,5 +27,7 @@ class SettingSeeder extends Seeder
         Setting::setValue('app_linkedin', '');
         Setting::setValue('is_backup', '1');
         Setting::setValue('app_index_layout', 'list');
+        Setting::setValue('attendance_allow_away_from_site', '0');
+        Setting::setValue('attendance_geofence_meters', '500');
         }
 }

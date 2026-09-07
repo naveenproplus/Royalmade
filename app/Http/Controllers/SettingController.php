@@ -43,6 +43,8 @@ class SettingController extends Controller
             'app_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'is_backup' => 'nullable|in:0,1',
             'app_index_layout' => 'required|in:list,grid',
+            'attendance_allow_away_from_site' => 'nullable|in:0,1',
+            'attendance_geofence_meters' => 'required|integer|min:50|max:50000',
         ]);
 
         try {
@@ -72,6 +74,8 @@ class SettingController extends Controller
                 'app_linkedin',
                 'is_backup',
                 'app_index_layout',
+                'attendance_allow_away_from_site',
+                'attendance_geofence_meters',
             ];
 
             foreach ($settingsToUpdate as $key) {

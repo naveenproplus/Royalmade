@@ -21,11 +21,25 @@
                         @endif
                     </div>
                     <div class="col-md-6 mb-3">
-                        <p class="mb-2"><span class="text-dark fw-semibold">Latitude:</span> {{ $attendance->latitude }}</p>
-                        <p class="mb-2"><span class="text-dark fw-semibold">Longitude:</span> {{ $attendance->longitude }}</p>
+                        <p class="mb-2"><span class="text-dark fw-semibold">Marked latitude:</span> {{ $attendance->latitude }}</p>
+                        <p class="mb-2"><span class="text-dark fw-semibold">Marked longitude:</span> {{ $attendance->longitude }}</p>
+                        @if($attendance->isAwayFromSite())
+                            <p class="mb-2">
+                                <span class="badge bg-warning-subtle text-warning">Marked away from allocated site ({{ round($attendance->distanceFromSiteMeters()) }} m)</span>
+                            </p>
+                        @elseif($attendance->distanceFromSiteMeters() !== null)
+                            <p class="mb-2">
+                                <span class="badge bg-success-subtle text-success">Within site ({{ round($attendance->distanceFromSiteMeters()) }} m)</span>
+                            </p>
+                        @endif
+                        @if($attendance->project?->site?->latitude !== null)
+                            <p class="mb-2 text-muted fs-13">
+                                Allocated site: {{ $attendance->project->site->latitude }}, {{ $attendance->project->site->longitude }}
+                            </p>
+                        @endif
                         @if($attendance->map_url)
                             <a href="{{ $attendance->map_url }}" target="_blank" rel="noopener" class="btn btn-soft-primary">
-                                <i class="ri-map-pin-line me-1"></i> Open in Google Maps
+                                <i class="ri-map-pin-line me-1"></i> Open marked location
                             </a>
                             <div class="mt-3 ratio ratio-16x9">
                                 <iframe

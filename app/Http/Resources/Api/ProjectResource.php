@@ -25,6 +25,8 @@ class ProjectResource extends JsonResource
                     'id' => $this->site->id,
                     'name' => $this->site->name,
                     'address' => $this->site->address,
+                    'latitude' => $this->site->latitude !== null ? (float) $this->site->latitude : null,
+                    'longitude' => $this->site->longitude !== null ? (float) $this->site->longitude : null,
                     'client' => $this->site->relationLoaded('client') && $this->site->client ? [
                         'id' => $this->site->client->id,
                         'name' => $this->site->client->name,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Resources\Api\UserResource;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,7 @@ class AuthController extends Controller
             'token' => $token,
             'token_type' => 'Bearer',
             'user' => (new UserResource($user))->resolve(),
+            'attendance' => Setting::attendancePolicy(),
         ], 'Logged in successfully.');
     }
 
@@ -57,6 +59,7 @@ class AuthController extends Controller
         return ApiResponse::success([
             'user' => (new UserResource($user))->resolve(),
             'assigned_projects_count' => $user->projects_count,
+            'attendance' => Setting::attendancePolicy(),
         ]);
     }
 }

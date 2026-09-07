@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Attendance;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -44,6 +45,12 @@ class AttendanceService
             ]);
         }
 
+        $this->assertWithinSiteGeofence(
+            $project,
+            (float) $payload['latitude'],
+            (float) $payload['longitude']
+        );
+
         $path = $selfie->store('attendances', 'public');
 
         return Attendance::create([
@@ -56,5 +63,46 @@ class AttendanceService
             'longitude' => $payload['longitude'],
             'marked_at' => now(),
         ]);
+    }
+
+    public function assertWithinSiteGeofence(Project $project, float $latitude, float $longitude): void
+    {
+        if (Setting::allowsAttendanceAwayFromSite()) {
+            return;
+        }
+
+        $project->loadMissing('site');
+        $site = $project->site;
+
+        if (! $site || $site->latitude === null || $site->longitude === null) {
+            throw ValidationException::withMessages([
+                'latitude' => 'This site has no allocated location. Ask the office to set site latitude and longitude, or enable away-from-site attendance.',
+            ]);
+        }
+
+        $distance = self::distanceMeters(
+            $latitude,
+            $longitude,
+            (float) $site->latitude,
+            (float) $site->longitude
+        );
+        $allowed = Setting::attendanceGeofenceMeters();
+
+        if ($distance > $allowed) {
+            throw ValidationException::withMessages([
+                'latitude' => 'You are '.round($distance).' m away from the allocated site. Attendance must be marked within '.$allowed.' m, or the office must allow punches from other locations.',
+            ]);
+        }
+    }
+
+    public static function distanceMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earth = 6371000;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+
+        return 2 * $earth * asin(min(1, sqrt($a)));
     }
 }
