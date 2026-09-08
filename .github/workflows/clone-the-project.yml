@@ -1,0 +1,50 @@
+```yaml
+name: Clone Deploy Branch to Hostinger
+
+on:
+  push:
+    branches:
+      - deploy
+  workflow_dispatch:
+
+jobs:
+  clone:
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      - name: Setup Hostinger SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}" > ~/.ssh/hostinger_key
+          chmod 600 ~/.ssh/hostinger_key
+
+      - name: Test Hostinger SSH connection
+        run: |
+          ssh \
+            -i ~/.ssh/hostinger_key \
+            -p "${{ secrets.HOSTINGER_PORT }}" \
+            -o StrictHostKeyChecking=no \
+            -o BatchMode=yes \
+            "${{ secrets.HOSTINGER_USERNAME }}@${{ secrets.HOSTINGER_HOST }}" \
+            "echo 'SSH connection successful'"
+
+      - name: Clone deploy branch on Hostinger
+        run: |
+          ssh \
+            -i ~/.ssh/hostinger_key \
+            -p "${{ secrets.HOSTINGER_PORT }}" \
+            -o StrictHostKeyChecking=no \
+            "${{ secrets.HOSTINGER_USERNAME }}@${{ secrets.HOSTINGER_HOST }}" \
+            '
+              cd /home/u324782319/websites/ftp3yMqc0/public_html &&
+              rm -rf .git &&
+              git clone -b deploy git@github.com:naveenproplus/Royalmade.git .
+            '
+
+      - name: Cleanup
+        if: always()
+        run: |
+          rm -f ~/.ssh/hostinger_key
+```
