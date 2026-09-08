@@ -1,0 +1,32 @@
+name: Test Hostinger SSH
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh-test:
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}" > ~/.ssh/hostinger_key
+          chmod 600 ~/.ssh/hostinger_key
+
+      - name: Test SSH connection
+        run: |
+          ssh \
+            -i ~/.ssh/hostinger_key \
+            -p "${{ secrets.HOSTINGER_PORT }}" \
+            -o StrictHostKeyChecking=no \
+            -o BatchMode=yes \
+            "${{ secrets.HOSTINGER_USERNAME }}@${{ secrets.HOSTINGER_HOST }}" \
+            "echo 'SSH connection to Hostinger successful'"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          rm -f ~/.ssh/hostinger_key
