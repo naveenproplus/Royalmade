@@ -68,6 +68,24 @@
             </div>
         </div>
     </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center justify-content-between">
+                    <div class="col-5">
+                        <div class="avatar-md bg-light bg-opacity-50 rounded">
+                            <iconify-icon icon="solar:clipboard-list-broken" class="fs-32 text-primary avatar-title"></iconify-icon>
+                        </div>
+                        <p class="text-muted mb-2 mt-3">Action Logs</p>
+                        <h3 class="text-dark fw-bold d-flex align-items-center gap-2 mb-0">{{ $stats['action_logs'] }}</h3>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div id="invoiced_sales" class="apex-charts"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @endsection
