@@ -14,8 +14,17 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|string|max:225',
+            'mobile' => 'required|numeric|digits_between:10,15',
             'password' => 'required|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'mobile.required' => 'Mobile number is required.',
+            'mobile.numeric' => 'Enter a valid mobile number.',
+            'mobile.digits_between' => 'Enter a valid mobile number.',
         ];
     }
 }
