@@ -1,4 +1,4 @@
-name: Clone Project to Hostinger
+name: Deploy to Hostinger
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  clone:
+  deploy:
     runs-on: ubuntu-latest
     environment: production
 
@@ -18,13 +18,14 @@ jobs:
           printf '%s\n' "${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}" > ~/.ssh/hostinger_key
           chmod 600 ~/.ssh/hostinger_key
 
-      - name: Clone project on Hostinger
+      - name: Pull deploy branch on Hostinger
         run: |
           ssh -i ~/.ssh/hostinger_key \
             -p "${{ secrets.HOSTINGER_PORT }}" \
             -o StrictHostKeyChecking=no \
+            -o BatchMode=yes \
             "${{ secrets.HOSTINGER_USERNAME }}@${{ secrets.HOSTINGER_HOST }}" \
-            "rm -rf /home/u324782319/websites/ftp3yMqc0/public_html/* /home/u324782319/websites/ftp3yMqc0/public_html/.[!.]* /home/u324782319/websites/ftp3yMqc0/public_html/..?* 2>/dev/null || true; GIT_SSH_COMMAND='ssh -i /tmp/id_ed25519 -o StrictHostKeyChecking=no' git clone -b deploy git@github.com:naveenproplus/Royalmade.git /home/u324782319/websites/ftp3yMqc0/public_html"
+            "cd /home/u392501954/domains/royalmade.demosvr.in/Project && git fetch origin deploy && git checkout deploy && git pull --ff-only origin deploy"
 
       - name: Cleanup
         if: always()
