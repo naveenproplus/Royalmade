@@ -18,11 +18,11 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             AddressDataSeeder::class,
             SettingSeeder::class,
-            ClientSeeder::class,
-            SiteSeeder::class,
-            SupervisorSeeder::class,
-            ProjectSeeder::class,
-            AttendanceSeeder::class,
+            // ClientSeeder::class,
+            // SiteSeeder::class,
+            // SupervisorSeeder::class,
+            // ProjectSeeder::class,
+            // AttendanceSeeder::class,
         ]);
     }
 }
