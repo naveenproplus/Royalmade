@@ -15,13 +15,9 @@ class AuthController extends Controller
 {
     public function login(LoginRequest $request)
     {
-        $login = $request->validated('email');
-
         $user = User::query()
             ->where('user_type', 'supervisor')
-            ->where(function ($query) use ($login) {
-                $query->where('email', $login)->orWhere('mobile', $login);
-            })
+            ->where('mobile', $request->validated('mobile'))
             ->first();
 
         if (! $user || ! Hash::check($request->validated('password'), $user->password)) {

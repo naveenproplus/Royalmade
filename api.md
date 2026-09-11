@@ -92,11 +92,11 @@ Office Super Admin / Office Employee accounts will get `401 Invalid credentials.
 `POST /api/v1/login`  
 Auth: none
 
-`email` accepts **email or mobile**.
+Login with **mobile number and password** only. Email is not accepted.
 
 ```json
 {
-  "email": "ravi.supervisor@royalmade.test",
+  "mobile": "9000000001",
   "password": "Supervisor@123"
 }
 ```
@@ -132,7 +132,7 @@ Store `data.token` and send it as `Authorization: Bearer {token}` on later calls
 
 **401** `Invalid credentials.`  
 **403** `Your account is inactive.`  
-**422** missing `email` or `password`
+**422** missing or invalid `mobile` or `password`
 
 ---
 
@@ -395,7 +395,7 @@ Use `site.latitude` / `site.longitude` on the project payload to warn the user b
 
 ```dart
 final login = await dio.post('/api/v1/login', data: {
-  'email': emailOrMobile,
+  'mobile': mobile,
   'password': password,
 });
 final token = login.data['data']['token'];
@@ -424,11 +424,11 @@ On **401**, clear the token and send the user to login.
 
 Password for all supervisors: `Supervisor@123`
 
-| Name | Email / mobile | Assigned (attendance only if Active) |
+| Name | Mobile (login) | Assigned (attendance only if Active) |
 |---|---|---|
-| Ravi Kumar | `ravi.supervisor@royalmade.test` / `9000000001` | Bhadla 5MW (**active**), Kota 750kW (**active**) |
-| Suresh Singh | `suresh.supervisor@royalmade.test` / `9000000002` | Bhadla 5MW (**active**), Phalodi 2MW (**draft**), Jaipur 500kW (**active**) |
-| Meena Yadav | `meena.supervisor@royalmade.test` / `9000000003` | Udaipur 1MW (**on hold**), Kota 750kW (**active**) |
+| Ravi Kumar | `9000000001` | Bhadla 5MW (**active**), Kota 750kW (**active**) |
+| Suresh Singh | `9000000002` | Bhadla 5MW (**active**), Phalodi 2MW (**draft**), Jaipur 500kW (**active**) |
+| Meena Yadav | `9000000003` | Udaipur 1MW (**on hold**), Kota 750kW (**active**) |
 
 Use Ravi or Suresh against an **active** project for the first punch test.
 
@@ -445,7 +445,7 @@ Replace `BASE` and `TOKEN`.
 curl -X POST "$BASE/login" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"email":"ravi.supervisor@royalmade.test","password":"Supervisor@123"}'
+  -d '{"mobile":"9000000001","password":"Supervisor@123"}'
 
 # Projects
 curl "$BASE/projects" -H "Accept: application/json" -H "Authorization: Bearer TOKEN"
