@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -10,11 +9,6 @@ class SupervisorSeeder extends Seeder
 {
     public function run(): void
     {
-        $role = Role::firstOrCreate([
-            'name' => 'Project Supervisor',
-            'guard_name' => 'web',
-        ]);
-
         $password = 'Supervisor@123';
         $password1 = (env('ENCRYPTION_KEY') && env('ENCRYPTION_IV'))
             ? EncryptDecrypt('encrypt', $password)
@@ -45,7 +39,7 @@ class SupervisorSeeder extends Seeder
         ];
 
         foreach ($supervisors as $row) {
-            $user = User::query()->updateOrCreate(
+            User::query()->updateOrCreate(
                 ['email' => $row['email']],
                 [
                     'name' => $row['name'],
@@ -58,8 +52,6 @@ class SupervisorSeeder extends Seeder
                     'is_active' => 1,
                 ]
             );
-
-            $user->syncRoles([$role->name]);
         }
     }
 }

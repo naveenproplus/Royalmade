@@ -50,19 +50,6 @@ class PermissionSeeder extends Seeder
         $superAdminRole->syncPermissions($permissions);
         $superAdminRoleId = $superAdminRole->id;
 
-        $officePermissions = Permission::query()
-            ->where(function ($query) {
-                foreach (['Clients', 'Sites', 'Projects', 'Supervisors', 'Attendance'] as $model) {
-                    $query->orWhere('name', 'like', '% '.$model);
-                }
-            })
-            ->get();
-
-        $officeRole = Role::firstOrCreate(['name' => 'Office Employee', 'guard_name' => 'web']);
-        $officeRole->syncPermissions($officePermissions);
-
-        Role::firstOrCreate(['name' => 'Project Supervisor', 'guard_name' => 'web']);
-
         $defaultPassword = env('DEFAULT_ADMIN_PASSWORD', 'proplus1234$');
         $password1 = $this->encryptPasswordForStorage($defaultPassword);
 
