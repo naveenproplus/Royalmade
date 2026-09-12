@@ -26,4 +26,11 @@ class SiteRequest extends FormRequest
             'is_active' => 'required|boolean',
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'client_id.required' => 'Please select a client.',
+        ];
+    }
 }

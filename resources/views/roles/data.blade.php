@@ -36,7 +36,7 @@
                     @endif
 
                     <div class="mb-4">
-                        <label class="form-label" for="role-name">Role name</label>
+                        <label class="form-label" for="role-name">Role name <span class="text-danger">*</span></label>
                         <input type="text" id="role-name" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $item->name ?? '') }}" required>
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -77,7 +77,7 @@
 
         setTimeout(function() {
             var stateVal = $('#state').val();
-            if (!stateVal) {
+            if (!stateVal && $('#state').prop('required')) {
                 const stateEl = document.getElementById('state');
                 if (stateEl && stateEl.choicesInstance) {
                     stateEl.choicesInstance.setChoiceByValue('28');

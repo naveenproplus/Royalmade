@@ -115,10 +115,12 @@ class User extends Authenticatable
     public function getProfilePhotoAttribute()
     {
         if ($this->image) {
-            return generate_file_url($this->image);
+            $url = generate_file_url($this->image);
+            if ($url) {
+                return $url;
+            }
         }
-        
-        // Return gender-based default image
+
         return asset('admin_assets/assets/images/logo-sm.png');
     }
 

@@ -18,7 +18,7 @@ class ProfileController extends Controller
     public function index()
     {
         $user = Auth::user()->load(['roles', 'state', 'district', 'city', 'pincode']);
-        $states = State::where('is_active', 1)->get();
+        $states = State::options();
         $profileCompletion = $this->profileCompletion($user);
 
         return view('profile.index', compact('user', 'states', 'profileCompletion'));
@@ -30,7 +30,7 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = Auth::user()->load(['roles', 'state', 'district', 'city', 'pincode']);
-        $states = State::where('is_active', 1)->get();
+        $states = State::options();
         return view('profile.edit', compact('user', 'states'));
     }
 

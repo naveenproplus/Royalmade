@@ -21,7 +21,7 @@ class GeneralController extends Controller
     }
 
     public function getStates(){
-        $states = State::where('is_active','1')->get();
+        $states = State::options();
         return response()->json($states);
     }
 

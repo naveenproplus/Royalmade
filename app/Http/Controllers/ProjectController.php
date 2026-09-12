@@ -93,7 +93,7 @@ class ProjectController extends Controller
         $this->authorize('Create Projects');
         $item = null;
         $clients = Client::where('is_active', 1)->orderBy('name')->get();
-        $sites = collect();
+        $sites = Site::where('is_active', 1)->orderBy('name')->get(['id', 'name', 'client_id']);
         $supervisors = User::where('user_type', 'supervisor')->where('is_active', 1)->orderBy('name')->get();
 
         return view('projects.data', compact('item', 'clients', 'sites', 'supervisors'));
@@ -104,7 +104,7 @@ class ProjectController extends Controller
         $this->authorize('Create Projects');
         try {
             DB::beginTransaction();
-            $data = $request->safe()->except('supervisor_ids');
+            $data = $request->safe()->except(['supervisor_ids', 'client_id']);
             if (empty($data['code'])) {
                 $data['code'] = 'PRJ-'.strtoupper(Str::random(6));
             }
@@ -132,7 +132,7 @@ class ProjectController extends Controller
         $this->authorize('Edit Projects');
         $item = $project->load(['site', 'supervisors']);
         $clients = Client::where('is_active', 1)->orderBy('name')->get();
-        $sites = Site::where('client_id', $item->site?->client_id)->where('is_active', 1)->orderBy('name')->get();
+        $sites = Site::where('is_active', 1)->orderBy('name')->get(['id', 'name', 'client_id']);
         $supervisors = User::where('user_type', 'supervisor')->where('is_active', 1)->orderBy('name')->get();
 
         return view('projects.data', compact('item', 'clients', 'sites', 'supervisors'));
@@ -143,7 +143,7 @@ class ProjectController extends Controller
         $this->authorize('Edit Projects');
         try {
             DB::beginTransaction();
-            $data = $request->safe()->except('supervisor_ids');
+            $data = $request->safe()->except(['supervisor_ids', 'client_id']);
             if (empty($data['code'])) {
                 $data['code'] = $project->code ?: 'PRJ-'.strtoupper(Str::random(6));
             }

@@ -86,7 +86,7 @@ class SiteController extends Controller
         $this->authorize('Create Sites');
         $item = null;
         $clients = Client::where('is_active', 1)->orderBy('name')->get();
-        $states = State::where('is_active', 1)->get();
+        $states = State::options();
 
         return view('sites.data', compact('item', 'clients', 'states'));
     }
@@ -113,7 +113,7 @@ class SiteController extends Controller
         $this->authorize('Edit Sites');
         $item = $site;
         $clients = Client::where('is_active', 1)->orderBy('name')->get();
-        $states = State::where('is_active', 1)->get();
+        $states = State::options();
 
         return view('sites.data', compact('item', 'clients', 'states'));
     }
