@@ -18,7 +18,13 @@ class ProjectRequest extends FormRequest
         $project = $this->route('project');
 
         return [
-            'site_id' => 'required|exists:sites,id',
+            'client_id' => 'required|exists:clients,id',
+            'site_id' => [
+                'required',
+                Rule::exists('sites', 'id')->where(
+                    fn ($query) => $query->where('client_id', $this->input('client_id'))
+                ),
+            ],
             'name' => 'required|string|max:255',
             'code' => [
                 'nullable',
@@ -37,6 +43,15 @@ class ProjectRequest extends FormRequest
                 'integer',
                 Rule::exists('users', 'id')->where(fn ($query) => $query->where('user_type', 'supervisor')),
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'client_id.required' => 'Please select a client.',
+            'site_id.required' => 'Please select a site.',
+            'site_id.exists' => 'Please select a site that belongs to the chosen client.',
         ];
     }
 }

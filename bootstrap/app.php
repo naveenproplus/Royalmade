@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -60,5 +61,30 @@ return Application::configure(basePath: dirname(__DIR__))
                     ['errors' => $e->errors()]
                 );
             }
+        });
+
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            if ($e instanceof ValidationException || $e instanceof AuthenticationException) {
+                return null;
+            }
+
+            $status = $e instanceof HttpException ? $e->getStatusCode() : 500;
+            if ($status < 100 || $status > 599) {
+                $status = 500;
+            }
+
+            if ($status >= 500) {
+                report($e);
+            }
+
+            $message = ($status >= 500 && ! config('app.debug'))
+                ? 'Unable to process this request. Please try again.'
+                : ($e->getMessage() ?: 'Unable to process this request. Please try again.');
+
+            return ApiResponse::error($message, $status);
         });
     })->create();

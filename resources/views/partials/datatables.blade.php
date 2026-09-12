@@ -14,6 +14,10 @@
 @endif
 <script>
     (function ($) {
+        if ($.fn.dataTable && $.fn.dataTable.ext) {
+            $.fn.dataTable.ext.errMode = 'none';
+        }
+
         window.initDataTable = function (selector, options = {}) {
             const hasButtons = Array.isArray(options.buttons) && options.buttons.length > 0;
             const topLeft = hasButtons
@@ -76,6 +80,15 @@
             }
 
             const table = $(selector).DataTable(settings);
+            $(selector).on('error.dt', function () {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Unable to load data',
+                        text: 'Please refresh the page and try again.'
+                    });
+                }
+            });
             $(selector).on('processing.dt', function (e, dtSettings, processing) {
                 const $card = $(dtSettings.nTableWrapper).closest('.card');
                 const $host = $card.length ? $card : $(dtSettings.nTableWrapper);

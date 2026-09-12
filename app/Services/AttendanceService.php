@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AttendanceService
@@ -51,6 +52,7 @@ class AttendanceService
             (float) $payload['longitude']
         );
 
+        Storage::disk('public')->makeDirectory('attendances');
         $path = $selfie->store('attendances', 'public');
 
         return Attendance::create([

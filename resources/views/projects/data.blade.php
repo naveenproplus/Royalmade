@@ -16,7 +16,7 @@
                 <h4 class="card-title">{{ $item ? 'Edit Project' : 'Add Project' }}</h4>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ $item ? route('projects.update', $item->id) : route('projects.store') }}">
+                <form method="POST" action="{{ $item ? route('projects.update', $item->id) : route('projects.store') }}" class="js-no-enter-submit">
                     @csrf
                     @if($item)
                         @method('PUT')
@@ -24,20 +24,21 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Client</label>
-                            <select id="client_id" class="form-control" data-choices>
+                            <label class="form-label">Client <span class="text-danger">*</span></label>
+                            <select name="client_id" id="client_id" class="form-control @error('client_id') is-invalid @enderror" required>
                                 <option value="">Select Client</option>
                                 @foreach($clients as $client)
                                     <option value="{{ $client->id }}" {{ (string) $selectedClientId === (string) $client->id ? 'selected' : '' }}>{{ $client->name }}</option>
                                 @endforeach
                             </select>
+                            @error('client_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Site <span class="text-danger">*</span></label>
                             <select name="site_id" id="site_id" class="form-control @error('site_id') is-invalid @enderror" required>
-                                <option value="">Select Site</option>
+                                <option value="">{{ $selectedClientId ? 'Select Site' : 'Select a client first' }}</option>
                                 @foreach($sites as $site)
-                                    <option value="{{ $site->id }}" {{ old('site_id', $item->site_id ?? '') == $site->id ? 'selected' : '' }}>{{ $site->name }}</option>
+                                    <option value="{{ $site->id }}" data-client-id="{{ $site->client_id }}" {{ old('site_id', $item->site_id ?? '') == $site->id ? 'selected' : '' }}>{{ $site->name }}</option>
                                 @endforeach
                             </select>
                             @error('site_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -111,28 +112,34 @@
 
 @push('scripts')
 <script>
-    function loadSites(clientId, selectedSiteId) {
-        const $site = $('#site_id');
-        $site.html('<option value="">Select Site</option>');
-        if (!clientId) {
-            return;
-        }
-        $.get(@json(route('getSites')), { client_id: clientId }, function (sites) {
-            (sites || []).forEach(function (site) {
-                const selected = String(site.id) === String(selectedSiteId) ? ' selected' : '';
-                $site.append('<option value="' + site.id + '"' + selected + '>' + site.name + '</option>');
-            });
-        });
-    }
-
     $(document).ready(function () {
+        const clientEl = document.getElementById('client_id');
+        const siteEl = document.getElementById('site_id');
+        const allSites = @json($sites->map(fn ($site) => ['id' => $site->id, 'name' => $site->name, 'client_id' => $site->client_id])->values());
         const selectedSiteId = @json(old('site_id', $item->site_id ?? ''));
-        $('#client_id').on('change', function () {
-            loadSites($(this).val(), '');
-        });
-        if ($('#client_id').val() && $('#site_id option').length <= 1) {
-            loadSites($('#client_id').val(), selectedSiteId);
+
+        bindAddressChoices(clientEl);
+        bindAddressChoices(siteEl);
+
+        function filterSites(clientId, selectedId) {
+            const items = (allSites || []).filter(function (site) {
+                return clientId && String(site.client_id) === String(clientId);
+            }).map(function (site) {
+                return { value: site.id, label: site.name };
+            });
+            replaceSelectOptions(
+                siteEl,
+                clientId ? (items.length ? 'Select Site' : 'No sites for this client') : 'Select a client first',
+                items,
+                selectedId || ''
+            );
         }
+
+        $('#client_id').on('change', function () {
+            filterSites($(this).val(), '');
+        });
+
+        filterSites($('#client_id').val(), selectedSiteId);
     });
 </script>
 @endpush

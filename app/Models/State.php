@@ -29,4 +29,13 @@ class State extends Model
     {
         return $this->hasMany(District::class);
     }
+
+    public static function options()
+    {
+        $states = static::query()->active()->orderBy('name')->get();
+
+        return $states->isNotEmpty()
+            ? $states
+            : static::query()->orderBy('name')->get();
+    }
 }

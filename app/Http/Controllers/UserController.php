@@ -114,7 +114,7 @@ class UserController extends Controller
         $this->authorize('Create Users');
         $item = null;
         $roles = Role::whereNot('id', '1')->whereNot('name', 'Project Supervisor')->get();
-        $states = State::where('is_active',1)->get();
+        $states = State::options();
         return view('users.data', compact('item', 'roles','states'));
     }
 
@@ -162,7 +162,7 @@ class UserController extends Controller
         $this->authorize('Edit Users');
         $item = $user;
         $roles = Role::whereNot('id', '1')->whereNot('name', 'Project Supervisor')->get();
-        $states = State::where('is_active',1)->get();
+        $states = State::options();
         return view('users.data', compact('item', 'roles','states'));
     }
 

@@ -146,6 +146,16 @@
             });
         };
 
+        document.querySelectorAll('.js-no-enter-submit, .page-content form[method="POST"]').forEach(function (form) {
+            form.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter') return;
+                var tag = (event.target.tagName || '').toLowerCase();
+                var type = (event.target.type || '').toLowerCase();
+                if (tag === 'textarea' || tag === 'button' || type === 'submit') return;
+                event.preventDefault();
+            });
+        });
+
         window.commonRestore = function (url, label) {
             if (typeof Swal === 'undefined') return;
             Swal.fire({

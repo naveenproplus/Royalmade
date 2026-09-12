@@ -69,7 +69,7 @@ Query params for lists: `page` (default `1`), `per_page` (default `15`).
 | 403 | Inactive supervisor, or non-supervisor token (`Access denied. Supervisor account required.`) |
 | 404 | Project not assigned to this supervisor |
 | 422 | Validation failed; `meta.errors` has field messages |
-| 429 | Rate limited (60 requests / minute / user or IP) |
+| 429 | Rate limited (120 requests / minute / user or IP) |
 
 Treat `success === false` as failure even if you also check the status code.
 
