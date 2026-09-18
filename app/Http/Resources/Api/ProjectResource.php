@@ -13,7 +13,7 @@ class ProjectResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'code' => $this->code,
-            'capacity_kw' => $this->capacity_kw !== null ? (float) $this->capacity_kw : null,
+            'capacity_mw' => $this->capacity_mw !== null ? (float) $this->capacity_mw : null,
             'budget' => $this->budget !== null ? (float) $this->budget : null,
             'start_date' => optional($this->start_date)->toDateString(),
             'end_date' => optional($this->end_date)->toDateString(),

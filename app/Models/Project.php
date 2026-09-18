@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Project extends Model
 {
@@ -19,7 +20,7 @@ class Project extends Model
         'site_id',
         'name',
         'code',
-        'capacity_kw',
+        'capacity_mw',
         'budget',
         'start_date',
         'end_date',
@@ -30,7 +31,7 @@ class Project extends Model
     protected function casts(): array
     {
         return [
-            'capacity_kw' => 'decimal:2',
+            'capacity_mw' => 'decimal:2',
             'budget' => 'decimal:2',
             'start_date' => 'date',
             'end_date' => 'date',
@@ -61,5 +62,26 @@ class Project extends Model
             'closed' => 'Closed',
             default => ucfirst((string) $this->status),
         };
+    }
+
+    public static function makeCode(string $siteName, string $projectName, ?int $ignoreId = null): string
+    {
+        $site = Str::slug($siteName) ?: 'site';
+        $project = Str::slug($projectName) ?: 'project';
+        $base = Str::limit($site.'-'.$project, 180, '');
+
+        $code = $base;
+        $suffix = 2;
+        while (static::query()
+            ->withTrashed()
+            ->where('code', $code)
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()
+        ) {
+            $code = Str::limit($base, 170, '').'-'.$suffix;
+            $suffix++;
+        }
+
+        return $code;
     }
 }

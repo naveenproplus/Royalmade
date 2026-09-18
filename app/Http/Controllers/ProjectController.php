@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Yajra\DataTables\DataTables;
 
 class ProjectController extends Controller
@@ -39,7 +38,7 @@ class ProjectController extends Controller
         $canDelete = $actor && $actor->can('Delete Projects');
 
         $query = Project::query()
-            ->select(['id', 'site_id', 'name', 'code', 'capacity_kw', 'status', 'deleted_at'])
+            ->select(['id', 'site_id', 'name', 'code', 'capacity_mw', 'status', 'deleted_at'])
             ->with(['site:id,name,client_id', 'site.client:id,name'])
             ->withCount('supervisors')
             ->withTrashed();
@@ -84,7 +83,7 @@ class ProjectController extends Controller
                 return $button;
             })
             ->rawColumns(['status_badge', 'actions'])
-            ->only(['DT_RowIndex', 'name', 'code', 'client_name', 'site_name', 'capacity_kw', 'supervisors_count', 'status_badge', 'actions'])
+            ->only(['DT_RowIndex', 'name', 'code', 'client_name', 'site_name', 'capacity_mw', 'supervisors_count', 'status_badge', 'actions'])
             ->make(true);
     }
 
@@ -105,9 +104,7 @@ class ProjectController extends Controller
         try {
             DB::beginTransaction();
             $data = $request->safe()->except(['supervisor_ids', 'client_id']);
-            if (empty($data['code'])) {
-                $data['code'] = 'PRJ-'.strtoupper(Str::random(6));
-            }
+            $data['code'] = $this->resolveProjectCode($data);
             $project = Project::create($data);
             $project->supervisors()->sync($request->input('supervisor_ids', []));
             DB::commit();
@@ -144,9 +141,7 @@ class ProjectController extends Controller
         try {
             DB::beginTransaction();
             $data = $request->safe()->except(['supervisor_ids', 'client_id']);
-            if (empty($data['code'])) {
-                $data['code'] = $project->code ?: 'PRJ-'.strtoupper(Str::random(6));
-            }
+            $data['code'] = $this->resolveProjectCode($data, $project);
             $project->update($data);
             $project->supervisors()->sync($request->input('supervisor_ids', []));
             DB::commit();
@@ -194,5 +189,20 @@ class ProjectController extends Controller
 
             return response()->json(['success' => false, 'message' => 'Unexpected error: '.$e->getMessage()], 500);
         }
+    }
+
+    private function resolveProjectCode(array $data, ?Project $existing = null): string
+    {
+        if (! empty($data['code'])) {
+            return $data['code'];
+        }
+
+        $site = Site::query()->find($data['site_id'] ?? $existing?->site_id);
+
+        return Project::makeCode(
+            $site?->name ?? 'site',
+            $data['name'] ?? $existing?->name ?? 'project',
+            $existing?->id
+        );
     }
 }

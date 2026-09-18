@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             SiteSeeder::class,
             SupervisorSeeder::class,
             ProjectSeeder::class,
-            AttendanceSeeder::class,
+            // AttendanceSeeder::class,
         ]);
     }
 }

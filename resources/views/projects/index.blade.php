@@ -31,7 +31,7 @@
                                     <th>Code</th>
                                     <th>Client</th>
                                     <th>Site</th>
-                                    <th>Capacity (kW)</th>
+                                    <th>Capacity (MW)</th>
                                     <th>Supervisors</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -57,7 +57,7 @@
             ['data' => 'code', 'className' => 'text-start'],
             ['data' => 'client_name', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
             ['data' => 'site_name', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
-            ['data' => 'capacity_kw', 'className' => 'text-center'],
+            ['data' => 'capacity_mw', 'className' => 'text-center'],
             ['data' => 'supervisors_count', 'className' => 'text-center', 'searchable' => false],
             ['data' => 'status_badge', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
             ['data' => 'actions', 'orderable' => false, 'className' => 'text-center'],

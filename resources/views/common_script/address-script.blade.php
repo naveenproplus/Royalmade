@@ -1,4 +1,6 @@
 <script>
+    const cityPincodeMap = {};
+
     function bindAddressChoices(el) {
         if (!el || typeof Choices === 'undefined') {
             return null;
@@ -17,7 +19,7 @@
 
     function replaceSelectOptions(select, placeholder, items, selected) {
         const instance = select ? select.choicesInstance : null;
-        const options = [{ value: '', label: placeholder, selected: !selected }];
+        const options = [{ value: '', label: placeholder, selected: !selected, placeholder: true }];
 
         (items || []).forEach(function (item) {
             options.push({
@@ -34,6 +36,7 @@
             if (selected) {
                 instance.setChoiceByValue(String(selected));
             }
+            syncOptionMeta(select, options);
             return;
         }
 
@@ -51,6 +54,18 @@
         });
     }
 
+    function syncOptionMeta(select, options) {
+        (options || []).forEach(function (option) {
+            if (!option.value || !option.customProperties || !option.customProperties.pincode) {
+                return;
+            }
+            const native = select.querySelector('option[value="' + String(option.value).replace(/"/g, '\\"') + '"]');
+            if (native) {
+                native.setAttribute('data-pincode', option.customProperties.pincode);
+            }
+        });
+    }
+
     function setSelectDisabled(select, disabled) {
         if (select && select.choicesInstance) {
             if (disabled) {
@@ -61,6 +76,86 @@
             return;
         }
         $(select).prop('disabled', disabled);
+    }
+
+    function rememberCityPincodes(items) {
+        Object.keys(cityPincodeMap).forEach(function (key) {
+            delete cityPincodeMap[key];
+        });
+        (items || []).forEach(function (item) {
+            if (!item.pincode_id) {
+                return;
+            }
+            cityPincodeMap[String(item.id)] = {
+                id: String(item.pincode_id),
+                code: item.pincode && item.pincode.code ? String(item.pincode.code) : String(item.pincode_id)
+            };
+        });
+    }
+
+    function pincodeOptionExists(pincodeEl, pincodeId) {
+        if (!pincodeEl || !pincodeId) {
+            return false;
+        }
+        return Array.from(pincodeEl.options).some(function (option) {
+            return String(option.value) === String(pincodeId);
+        });
+    }
+
+    function selectPincode(pincodeId, pincodeCode) {
+        const pincodeEl = document.getElementById('pincode');
+        if (!pincodeEl || !pincodeId) {
+            return false;
+        }
+
+        const value = String(pincodeId);
+        if (!pincodeOptionExists(pincodeEl, value)) {
+            const label = pincodeCode ? String(pincodeCode) : value;
+            if (pincodeEl.choicesInstance) {
+                pincodeEl.choicesInstance.setChoices([{ value: value, label: label, selected: true }], 'value', 'label', false);
+            } else {
+                $(pincodeEl).append($('<option>', { value: value, text: label, selected: true }));
+            }
+        }
+
+        if (pincodeEl.choicesInstance) {
+            pincodeEl.choicesInstance.setChoiceByValue(value);
+        } else {
+            $(pincodeEl).val(value);
+        }
+
+        $(pincodeEl).attr('data-selected', value);
+        return String(pincodeEl.value) === value || pincodeOptionExists(pincodeEl, value);
+    }
+
+    function mappedPincodeForCity(cityId) {
+        if (!cityId) {
+            return null;
+        }
+        return cityPincodeMap[String(cityId)] || null;
+    }
+
+    function applyMappedPincode() {
+        const cityEl = document.getElementById('city');
+        const pincodeEl = document.getElementById('pincode');
+        if (!cityEl || !pincodeEl) {
+            return;
+        }
+
+        const cityId = cityEl.value || $(cityEl).val();
+        const mapped = mappedPincodeForCity(cityId);
+        if (!mapped) {
+            return;
+        }
+
+        if (!selectPincode(mapped.id, mapped.code)) {
+            pincodeEl.dataset.pendingPincode = mapped.id;
+            pincodeEl.dataset.pendingPincodeCode = mapped.code || '';
+            return;
+        }
+
+        delete pincodeEl.dataset.pendingPincode;
+        delete pincodeEl.dataset.pendingPincodeCode;
     }
 
     $(document).ready(function() {
@@ -74,6 +169,13 @@
                 bindAddressChoices(el);
             }
         });
+
+        const cityEl = document.getElementById('city');
+        if (cityEl) {
+            cityEl.addEventListener('addItem', function () {
+                applyMappedPincode();
+            });
+        }
 
         setTimeout(function() {
             var stateVal = $('#state').val();
@@ -132,6 +234,7 @@
         let cityID = $('#city').attr('data-selected');
         let districtID = $('#district').val() ? $('#district').val() : $('#district').data('selected');
 
+        rememberCityPincodes([]);
         replaceSelectOptions(cityEl, 'Select a City', [], '');
 
         if (districtID) {
@@ -142,11 +245,20 @@
                 dataType: 'json',
                 data: { 'district_id':districtID },
                 success: function(response) {
+                    rememberCityPincodes(response || []);
                     const items = (response || []).map(function(item) {
-                        return { value: item.id, label: item.name, meta: { pincode: item.pincode_id } };
+                        return {
+                            value: item.id,
+                            label: item.name,
+                            meta: {
+                                pincode: item.pincode_id,
+                                pincode_code: item.pincode && item.pincode.code ? item.pincode.code : null
+                            }
+                        };
                     });
                     replaceSelectOptions(cityEl, 'Select a City', items, cityID);
                     setSelectDisabled(cityEl, false);
+                    applyMappedPincode();
                 },
                 error: function() {
                     setSelectDisabled(cityEl, false);
@@ -161,7 +273,10 @@
             return;
         }
 
-        let SelectedPincode = $('#pincode').attr('data-selected');
+        const mapped = mappedPincodeForCity($('#city').val() || $('#city').attr('data-selected'));
+        let SelectedPincode = pincodeEl.dataset.pendingPincode
+            || (mapped ? mapped.id : null)
+            || $('#pincode').attr('data-selected');
         let districtID = $('#district').val() ? $('#district').val() : $('#district').data('selected');
 
         replaceSelectOptions(pincodeEl, 'Select a Pincode', [], '');
@@ -179,6 +294,7 @@
                     });
                     replaceSelectOptions(pincodeEl, 'Select a Pincode', items, SelectedPincode);
                     setSelectDisabled(pincodeEl, false);
+                    applyMappedPincode();
                 },
                 error: function() {
                     setSelectDisabled(pincodeEl, false);
@@ -195,20 +311,19 @@
         $('#state').on('change', () => getDistricts());
 
         $('#district').on('change', () => {
+            $('#city').attr('data-selected', '');
+            $('#pincode').attr('data-selected', '');
+            const pincodeEl = document.getElementById('pincode');
+            if (pincodeEl) {
+                delete pincodeEl.dataset.pendingPincode;
+                delete pincodeEl.dataset.pendingPincodeCode;
+            }
             getCities();
             getPincodes();
         });
 
-        $('#city').on('change', function () {
-            const selectedOption = $(this).find(':selected');
-            const pincode = selectedOption.data('pincode');
-            if (!pincode) return;
-            const pincodeEl = document.getElementById('pincode');
-            if (pincodeEl && pincodeEl.choicesInstance) {
-                pincodeEl.choicesInstance.setChoiceByValue(String(pincode));
-            } else {
-                $('#pincode').val(pincode);
-            }
+        $(document).on('change', '#city', function () {
+            applyMappedPincode();
         });
     });
 </script>
