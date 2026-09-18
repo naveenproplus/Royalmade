@@ -49,9 +49,11 @@ class GeneralController extends Controller
 
     public function getCities(Request $req)
     {
-        $cities = City::where('is_active','1');
+        $cities = City::query()
+            ->where('is_active', '1')
+            ->with('pincode:id,code');
 
-        if($req->filled('district_id')){
+        if ($req->filled('district_id')) {
             $cities->where('district_id', $req->district_id);
         }
 

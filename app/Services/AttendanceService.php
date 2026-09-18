@@ -34,37 +34,85 @@ class AttendanceService
             ]);
         }
 
-        $alreadyMarked = Attendance::query()
-            ->where('user_id', $supervisor->id)
-            ->where('project_id', $project->id)
-            ->whereDate('date', $payload['date'])
-            ->exists();
-
-        if ($alreadyMarked) {
-            throw ValidationException::withMessages([
-                'date' => 'Attendance already marked for this project and date.',
-            ]);
-        }
-
         $this->assertWithinSiteGeofence(
             $project,
             (float) $payload['latitude'],
             (float) $payload['longitude']
         );
 
+        $attendance = Attendance::query()
+            ->where('user_id', $supervisor->id)
+            ->where('project_id', $project->id)
+            ->whereDate('date', $payload['date'])
+            ->first();
+
+        $type = $payload['type'] ?? 'check_in';
+        $this->assertPunchAllowed($type, $attendance);
+
         Storage::disk('public')->makeDirectory('attendances');
         $path = $selfie->store('attendances', 'public');
 
+        if ($type === 'check_out') {
+            return $this->checkOut($attendance, $payload, $path);
+        }
+
+        return $this->checkIn($supervisor, $project, $payload, $path);
+    }
+
+    private function assertPunchAllowed(string $type, ?Attendance $attendance): void
+    {
+        if ($type === 'check_out') {
+            if (! $attendance) {
+                throw ValidationException::withMessages([
+                    'type' => 'Check in first.',
+                ]);
+            }
+            if ($attendance->check_out_at) {
+                throw ValidationException::withMessages([
+                    'type' => 'Already checked out.',
+                ]);
+            }
+
+            return;
+        }
+
+        if ($attendance) {
+            throw ValidationException::withMessages([
+                'type' => 'Already checked in.',
+            ]);
+        }
+    }
+
+    private function checkIn(User $supervisor, Project $project, array $payload, string $path): Attendance
+    {
         return Attendance::create([
             'user_id' => $supervisor->id,
             'project_id' => $project->id,
             'date' => $payload['date'],
-            'status' => $payload['status'],
-            'selfie_path' => $path,
-            'latitude' => $payload['latitude'],
-            'longitude' => $payload['longitude'],
-            'marked_at' => now(),
+            'check_in_at' => now(),
+            'check_in_selfie_path' => $path,
+            'check_in_latitude' => $payload['latitude'],
+            'check_in_longitude' => $payload['longitude'],
         ]);
+    }
+
+    private function checkOut(Attendance $attendance, array $payload, string $path): Attendance
+    {
+        $checkOutAt = now();
+        if ($checkOutAt->lte($attendance->check_in_at)) {
+            throw ValidationException::withMessages([
+                'type' => 'Check-out time must be after check-in.',
+            ]);
+        }
+
+        $attendance->update([
+            'check_out_at' => $checkOutAt,
+            'check_out_selfie_path' => $path,
+            'check_out_latitude' => $payload['latitude'],
+            'check_out_longitude' => $payload['longitude'],
+        ]);
+
+        return $attendance->fresh();
     }
 
     public function assertWithinSiteGeofence(Project $project, float $latitude, float $longitude): void

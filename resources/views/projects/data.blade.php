@@ -50,13 +50,14 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Code</label>
-                            <input type="text" name="code" class="form-control @error('code') is-invalid @enderror" value="{{ old('code', $item->code ?? '') }}" placeholder="Auto-generated if empty">
+                            <input type="text" name="code" class="form-control @error('code') is-invalid @enderror" value="{{ old('code', $item->code ?? '') }}" placeholder="sitename-projectname if empty">
+                            <small class="text-muted">Leave blank to auto-generate as site-project.</small>
                             @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Capacity (kW)</label>
-                            <input type="number" step="0.01" min="0" name="capacity_kw" class="form-control @error('capacity_kw') is-invalid @enderror" value="{{ old('capacity_kw', $item->capacity_kw ?? '') }}">
-                            @error('capacity_kw')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <label class="form-label">Capacity (MW)</label>
+                            <input type="number" step="0.01" min="0" name="capacity_mw" class="form-control @error('capacity_mw') is-invalid @enderror" value="{{ old('capacity_mw', $item->capacity_mw ?? '') }}">
+                            @error('capacity_mw')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Budget</label>

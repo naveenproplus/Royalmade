@@ -26,7 +26,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Site</label>
                         <select id="filter_site_id" class="form-control" data-choices>
                             <option value="">All sites</option>
@@ -35,7 +35,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-3">
                         <label class="form-label">Supervisor</label>
                         <select id="filter_supervisor_id" class="form-control" data-choices>
                             <option value="">All supervisors</option>
@@ -48,8 +48,8 @@
                         <label class="form-label">Status</label>
                         <select id="filter_status" class="form-control" data-choices>
                             <option value="">All</option>
-                            <option value="present">Present</option>
-                            <option value="absent">Absent</option>
+                            <option value="checked_in">Checked in</option>
+                            <option value="completed">Completed</option>
                         </select>
                     </div>
                 </form>
@@ -64,9 +64,10 @@
                                 <th>Project</th>
                                 <th>Site</th>
                                 <th>Date</th>
+                                <th>Check in</th>
+                                <th>Check out</th>
+                                <th>Worked time</th>
                                 <th>Status</th>
-                                <th>Selfie</th>
-                                <th>GPS</th>
                                 <th>View</th>
                             </tr>
                         </thead>
@@ -95,9 +96,10 @@
             ['data' => 'project_name', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
             ['data' => 'site_name', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
             ['data' => 'date', 'className' => 'text-center'],
+            ['data' => 'check_in', 'className' => 'text-start', 'orderable' => true, 'searchable' => false],
+            ['data' => 'check_out', 'className' => 'text-start', 'orderable' => true, 'searchable' => false],
+            ['data' => 'worked_time', 'className' => 'text-center', 'orderable' => true, 'searchable' => false],
             ['data' => 'status_badge', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
-            ['data' => 'selfie', 'className' => 'text-center', 'orderable' => false, 'searchable' => false],
-            ['data' => 'gps', 'className' => 'text-start', 'orderable' => false, 'searchable' => false],
             ['data' => 'actions', 'orderable' => false, 'className' => 'text-center'],
         ],
         'order' => [[4, 'desc']],

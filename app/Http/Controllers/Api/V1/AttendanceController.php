@@ -48,7 +48,7 @@ class AttendanceController extends Controller
         try {
             $attendance = $attendanceService->markSelfAttendance(
                 $request->user(),
-                $request->safe()->only(['project_id', 'date', 'status', 'latitude', 'longitude']),
+                $request->safe()->only(['project_id', 'date', 'type', 'latitude', 'longitude']),
                 $request->file('selfie')
             );
         } catch (ValidationException $e) {
@@ -61,11 +61,16 @@ class AttendanceController extends Controller
         }
 
         $attendance->load('project:id,name,code');
+        $type = $request->validated('type');
+        $status = $type === 'check_out' ? 200 : 201;
+        $message = $type === 'check_out'
+            ? 'Checked out successfully.'
+            : 'Checked in successfully.';
 
         return ApiResponse::success(
             (new AttendanceResource($attendance))->resolve(),
-            'Attendance marked successfully.',
-            201
+            $message,
+            $status
         );
     }
 }

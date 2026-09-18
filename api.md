@@ -63,8 +63,8 @@ Query params for lists: `page` (default `1`), `per_page` (default `15`).
 
 | Code | Meaning |
 |---|---|
-| 200 | OK |
-| 201 | Attendance created |
+| 200 | OK, including check-out |
+| 201 | Check-in created |
 | 401 | Invalid login, missing/expired token (`Unauthenticated.`) |
 | 403 | Inactive supervisor, or non-supervisor token (`Access denied. Supervisor account required.`) |
 | 404 | Project not assigned to this supervisor |
@@ -200,8 +200,8 @@ Returns only projects assigned to the logged-in supervisor, with site and client
     {
       "id": 1,
       "name": "Bhadla 5MW Block A",
-      "code": "PRJ-BDL-5MW",
-      "capacity_kw": 5000,
+      "code": "bhadla-solar-park-bhadla-5mw-block-a",
+      "capacity_mw": 5,
       "budget": 185000000,
       "start_date": "2026-04-01",
       "end_date": "2026-12-31",
@@ -268,6 +268,8 @@ Auth: Bearer
 
 Only the logged-in supervisor’s rows. Newest date first.
 
+`punch_status`: `checked_in` (check-in only) or `completed` (checked out). `type` is the last punch (`check_in` or `check_out`). `worked_minutes` / `worked_time_label` are `null` until check-out.
+
 **200**
 
 ```json
@@ -279,16 +281,28 @@ Only the logged-in supervisor’s rows. Newest date first.
       "id": 1,
       "project_id": 1,
       "date": "2026-09-04",
-      "status": "present",
-      "selfie_url": "http://127.0.0.1:8000/storage/attendances/xxxxx.png",
-      "latitude": 26.9124,
-      "longitude": 75.7873,
-      "map_url": "https://www.google.com/maps?q=26.9124,75.7873",
-      "marked_at": "2026-09-04T17:40:30+05:30",
+      "type": "check_out",
+      "punch_status": "completed",
+      "check_in": {
+        "at": "2026-09-04T09:15:00+05:30",
+        "selfie_url": "http://127.0.0.1:8000/storage/attendances/xxxxx.png",
+        "latitude": 26.9124,
+        "longitude": 75.7873,
+        "map_url": "https://www.google.com/maps?q=26.9124,75.7873"
+      },
+      "check_out": {
+        "at": "2026-09-04T17:40:30+05:30",
+        "selfie_url": "http://127.0.0.1:8000/storage/attendances/yyyyy.png",
+        "latitude": 26.9125,
+        "longitude": 75.7874,
+        "map_url": "https://www.google.com/maps?q=26.9125,75.7874"
+      },
+      "worked_minutes": 505,
+      "worked_time_label": "8h 25m",
       "project": {
         "id": 1,
         "name": "Bhadla 5MW Block A",
-        "code": "PRJ-BDL-5MW"
+        "code": "bhadla-solar-park-bhadla-5mw-block-a"
       }
     }
   ],
@@ -303,13 +317,15 @@ Only the logged-in supervisor’s rows. Newest date first.
 
 ---
 
-## 7. Mark self-attendance (GPS camera selfie)
+## 7. Check in / check out (GPS camera selfie)
 
 `POST /api/v1/attendance`  
 Auth: Bearer  
 Content-Type: **multipart/form-data** (not JSON)
 
 This is **self-attendance only** (the supervisor), not labour.
+
+One row per **supervisor + project + date**. First punch is **check-in** (`201`). Second punch is **check-out** (`200`). A third punch returns 422.
 
 ### Device capture (required)
 
@@ -326,16 +342,12 @@ The backend does not talk to the camera. It only stores what you send and reject
 |---|---|---|
 | `project_id` | integer | Required. Must be assigned to this supervisor |
 | `date` | `Y-m-d` | Required. Today or earlier; **not future** |
-| `status` | string | `present` or `absent` |
+| `type` | string | `check_in` or `check_out` |
 | `selfie` | file | Required image: `jpeg`, `jpg`, `png`. Max **5 MB** |
 | `latitude` | number | **Always required.** `-90` to `90`. From the same GPS-camera capture. |
 | `longitude` | number | **Always required.** `-180` to `180`. From the same GPS-camera capture. |
 
-**Absent still requires selfie + lat + long.** Office web always stores and shows the exact punch location (list GPS + map on the detail page).
-
-One row per **supervisor + project + date**. A second punch for the same day/project returns 422.
-
-Project must be `active`.
+Project must be `active`. Check-out must be after check-in.
 
 ### Site geofence (office setting)
 
@@ -350,26 +362,34 @@ If the site has no allocated coordinates and away-from-site is off, the API retu
 
 Use `site.latitude` / `site.longitude` on the project payload to warn the user before they punch.
 
-**201**
+**201** check-in (`message`: `Checked in successfully.`) — `check_out` is `null`, `punch_status` is `checked_in`.
+
+**200** check-out (`message`: `Checked out successfully.`) — same object as list items, with `worked_minutes` filled.
 
 ```json
 {
   "success": true,
-  "message": "Attendance marked successfully.",
+  "message": "Checked in successfully.",
   "data": {
     "id": 1,
     "project_id": 1,
     "date": "2026-09-04",
-    "status": "present",
-    "selfie_url": "http://127.0.0.1:8000/storage/attendances/xxxxx.png",
-    "latitude": 26.9124,
-    "longitude": 75.7873,
-    "map_url": "https://www.google.com/maps?q=26.9124,75.7873",
-    "marked_at": "2026-09-04T17:40:30+05:30",
+    "type": "check_in",
+    "punch_status": "checked_in",
+    "check_in": {
+      "at": "2026-09-04T09:15:00+05:30",
+      "selfie_url": "http://127.0.0.1:8000/storage/attendances/xxxxx.png",
+      "latitude": 26.9124,
+      "longitude": 75.7873,
+      "map_url": "https://www.google.com/maps?q=26.9124,75.7873"
+    },
+    "check_out": null,
+    "worked_minutes": null,
+    "worked_time_label": null,
     "project": {
       "id": 1,
       "name": "Bhadla 5MW Block A",
-      "code": "PRJ-BDL-5MW"
+      "code": "bhadla-solar-park-bhadla-5mw-block-a"
     }
   },
   "meta": null
@@ -385,7 +405,10 @@ Use `site.latitude` / `site.longitude` on the project payload to warn the user b
 | `Longitude from the selfie capture is required.` | Missing `longitude` |
 | `You are not assigned to this project.` | Wrong `project_id` |
 | `Attendance can only be marked for active projects.` | Draft / on hold / closed |
-| `Attendance already marked for this project and date.` | Duplicate punch |
+| `Already checked in.` | `type=check_in` but a row already exists |
+| `Check in first.` | `type=check_out` with no check-in |
+| `Already checked out.` | Second check-out for the same day/project |
+| `Check-out time must be after check-in.` | Clock/time invalid vs check-in |
 | `You are {n} m away from the allocated site...` | Geofence on and GPS is outside `geofence_meters` |
 | `This site has no allocated location...` | Geofence on but site lat/long not set |
 
@@ -405,7 +428,7 @@ dio.options.headers['Accept'] = 'application/json';
 final form = FormData.fromMap({
   'project_id': projectId,
   'date': '2026-09-04', // DateTime.now() as yyyy-MM-dd
-  'status': 'present',
+  'type': 'check_in', // or 'check_out'
   'latitude': lat,
   'longitude': lng,
   'selfie': await MultipartFile.fromFile(
@@ -426,9 +449,9 @@ Password for all supervisors: `Supervisor@123`
 
 | Name | Mobile (login) | Assigned (attendance only if Active) |
 |---|---|---|
-| Ravi Kumar | `9000000001` | Bhadla 5MW (**active**), Kota 750kW (**active**) |
-| Suresh Singh | `9000000002` | Bhadla 5MW (**active**), Phalodi 2MW (**draft**), Jaipur 500kW (**active**) |
-| Meena Yadav | `9000000003` | Udaipur 1MW (**on hold**), Kota 750kW (**active**) |
+| Ravi Kumar | `9000000001` | Bhadla 5MW (**active**), Kota 0.75MW (**active**) |
+| Suresh Singh | `9000000002` | Bhadla 5MW (**active**), Phalodi 2MW (**draft**), Jaipur 0.5MW (**active**) |
+| Meena Yadav | `9000000003` | Udaipur 1MW (**on hold**), Kota 0.75MW (**active**) |
 
 Use Ravi or Suresh against an **active** project for the first punch test.
 
@@ -450,13 +473,24 @@ curl -X POST "$BASE/login" \
 # Projects
 curl "$BASE/projects" -H "Accept: application/json" -H "Authorization: Bearer TOKEN"
 
-# Punch
+# Check in
 curl -X POST "$BASE/attendance" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer TOKEN" \
   -F "project_id=1" \
   -F "date=2026-09-04" \
-  -F "status=present" \
+  -F "type=check_in" \
+  -F "latitude=26.9124" \
+  -F "longitude=75.7873" \
+  -F "selfie=@/path/to/selfie.jpg"
+
+# Check out
+curl -X POST "$BASE/attendance" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer TOKEN" \
+  -F "project_id=1" \
+  -F "date=2026-09-04" \
+  -F "type=check_out" \
   -F "latitude=26.9124" \
   -F "longitude=75.7873" \
   -F "selfie=@/path/to/selfie.jpg"

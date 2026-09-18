@@ -53,7 +53,7 @@ return new class extends Migration
             $table->foreignId('site_id')->constrained()->restrictOnDelete();
             $table->string('name');
             $table->string('code')->nullable()->unique();
-            $table->decimal('capacity_kw', 12, 2)->nullable();
+            $table->decimal('capacity_mw', 12, 2)->nullable();
             $table->decimal('budget', 15, 2)->nullable();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
@@ -76,11 +76,14 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->foreignId('project_id')->constrained()->restrictOnDelete();
             $table->date('date');
-            $table->enum('status', ['present', 'absent'])->default('present');
-            $table->string('selfie_path');
-            $table->decimal('latitude', 10, 7);
-            $table->decimal('longitude', 10, 7);
-            $table->timestamp('marked_at');
+            $table->timestamp('check_in_at');
+            $table->string('check_in_selfie_path');
+            $table->decimal('check_in_latitude', 10, 7);
+            $table->decimal('check_in_longitude', 10, 7);
+            $table->timestamp('check_out_at')->nullable();
+            $table->string('check_out_selfie_path')->nullable();
+            $table->decimal('check_out_latitude', 10, 7)->nullable();
+            $table->decimal('check_out_longitude', 10, 7)->nullable();
             $table->timestamps();
             $table->unique(['user_id', 'project_id', 'date']);
         });

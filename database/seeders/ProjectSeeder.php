@@ -15,8 +15,7 @@ class ProjectSeeder extends Seeder
             [
                 'site' => 'Bhadla Solar Park',
                 'name' => 'Bhadla 5MW Block A',
-                'code' => 'PRJ-BDL-5MW',
-                'capacity_kw' => 5000,
+                'capacity_mw' => 5,
                 'budget' => 185000000,
                 'start_date' => '2026-04-01',
                 'end_date' => '2026-12-31',
@@ -30,8 +29,7 @@ class ProjectSeeder extends Seeder
             [
                 'site' => 'Phalodi Plant',
                 'name' => 'Phalodi 2MW Extension',
-                'code' => 'PRJ-PHD-2MW',
-                'capacity_kw' => 2000,
+                'capacity_mw' => 2,
                 'budget' => 72000000,
                 'start_date' => '2026-08-01',
                 'end_date' => '2027-03-31',
@@ -43,9 +41,8 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'site' => 'Jaipur Rooftop Hub',
-                'name' => 'Jaipur 500kW Rooftop',
-                'code' => 'PRJ-JPR-500',
-                'capacity_kw' => 500,
+                'name' => 'Jaipur 0.5MW Rooftop',
+                'capacity_mw' => 0.5,
                 'budget' => 18500000,
                 'start_date' => '2026-05-15',
                 'end_date' => '2026-09-30',
@@ -58,8 +55,7 @@ class ProjectSeeder extends Seeder
             [
                 'site' => 'Udaipur Site',
                 'name' => 'Udaipur 1MW Plant',
-                'code' => 'PRJ-UDR-1MW',
-                'capacity_kw' => 1000,
+                'capacity_mw' => 1,
                 'budget' => 38000000,
                 'start_date' => '2026-02-01',
                 'end_date' => '2026-10-15',
@@ -71,9 +67,8 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'site' => 'Kota Industrial Park',
-                'name' => 'Kota 750kW Industrial',
-                'code' => 'PRJ-KTA-750',
-                'capacity_kw' => 750,
+                'name' => 'Kota 0.75MW Industrial',
+                'capacity_mw' => 0.75,
                 'budget' => 26500000,
                 'start_date' => '2026-06-01',
                 'end_date' => '2026-11-30',
@@ -93,12 +88,18 @@ class ProjectSeeder extends Seeder
                 continue;
             }
 
+            $existing = Project::query()
+                ->where('site_id', $site->id)
+                ->where('name', $row['name'])
+                ->first();
+
             $project = Project::query()->updateOrCreate(
-                ['code' => $row['code']],
+                ['name' => $row['name'], 'site_id' => $site->id],
                 [
                     'site_id' => $site->id,
                     'name' => $row['name'],
-                    'capacity_kw' => $row['capacity_kw'],
+                    'code' => Project::makeCode($site->name, $row['name'], $existing?->id),
+                    'capacity_mw' => $row['capacity_mw'],
                     'budget' => $row['budget'],
                     'start_date' => $row['start_date'],
                     'end_date' => $row['end_date'],

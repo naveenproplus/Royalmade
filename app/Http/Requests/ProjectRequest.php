@@ -29,10 +29,10 @@ class ProjectRequest extends FormRequest
             'code' => [
                 'nullable',
                 'string',
-                'max:50',
+                'max:191',
                 Rule::unique('projects', 'code')->ignore($project),
             ],
-            'capacity_kw' => 'nullable|numeric|min:0',
+            'capacity_mw' => 'nullable|numeric|min:0',
             'budget' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
